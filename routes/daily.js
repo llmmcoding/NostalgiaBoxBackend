@@ -22,7 +22,6 @@ router.get('/daily', async (req, res) => {
     
     const db = await getDb();
     const result = db.exec('SELECT * FROM daily_content WHERE date = ?', [targetDate]);
-    db.close();
     
     if (!result || result.length === 0 || result[0].values.length === 0) {
       return res.status(404).json({ error: 'No content for this date' });

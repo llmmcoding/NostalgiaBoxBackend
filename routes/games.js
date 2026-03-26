@@ -4,9 +4,10 @@ const { getDb } = require('../db/database');
 
 function rowsToList(result) {
   if (!result || result.length === 0) return [];
+  const cols = result[0].columns;
   return result[0].values.map(row => {
     const obj = {};
-    result[0].columns.forEach((col, i) => obj[col] = row[i]);
+    cols.forEach((col, i) => obj[col] = row[i]);
     return obj;
   });
 }
@@ -16,7 +17,6 @@ router.get('/', async (req, res) => {
   try {
     const db = await getDb();
     const result = db.exec('SELECT * FROM games ORDER BY created_at');
-    db.close();
     
     const games = rowsToList(result).map(g => ({
       id: g.id,
@@ -32,7 +32,7 @@ router.get('/', async (req, res) => {
       created_at: g.created_at
     }));
     
-    res.json(games);
+    res.json({ games });
   } catch (err) {
     console.error('Get games error:', err);
     res.status(500).json({ error: 'Failed to get games' });
@@ -44,7 +44,6 @@ router.get('/featured', async (req, res) => {
   try {
     const db = await getDb();
     const result = db.exec('SELECT * FROM games WHERE is_featured = 1 ORDER BY created_at');
-    db.close();
     
     const games = rowsToList(result).map(g => ({
       id: g.id,
@@ -60,7 +59,7 @@ router.get('/featured', async (req, res) => {
       created_at: g.created_at
     }));
     
-    res.json(games);
+    res.json({ games });
   } catch (err) {
     console.error('Get featured games error:', err);
     res.status(500).json({ error: 'Failed to get featured games' });
@@ -72,7 +71,6 @@ router.get('/:id', async (req, res) => {
   try {
     const db = await getDb();
     const result = db.exec('SELECT * FROM games WHERE id = ?', [req.params.id]);
-    db.close();
     
     if (!result || result.length === 0 || result[0].values.length === 0) {
       return res.status(404).json({ error: 'Game not found' });
